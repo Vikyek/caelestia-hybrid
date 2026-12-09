@@ -5,6 +5,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Services.SystemTray
 import Caelestia.Config
+import Caelestia.Plugins
 import qs.components
 import qs.services
 
@@ -12,6 +13,7 @@ Item {
     id: root
 
     required property PopoutState popouts
+    required property ShellScreen screen
     readonly property Popout currentPopout: content.children.find(c => c.shouldBeActive) ?? null
     readonly property Item current: currentPopout?.item ?? null
 
@@ -117,6 +119,13 @@ Item {
         }
 
         Popout {
+            name: "kindle"
+            sourceComponent: Kindle {
+                popouts: root.popouts
+            }
+        }
+
+        Popout {
             name: "spotify"
             sourceComponent: Spotify {
                 popouts: root.popouts
@@ -202,6 +211,33 @@ Item {
                         popouts: root.popouts
                         trayItem: trayMenu.modelData.menu // qmllint disable unresolved-type
                     }
+                }
+            }
+        }
+
+        Repeater {
+            model: ScriptModel {
+                values: Plugins.entryPoints(EntryPointType.BarPopout) as Array
+            }
+
+            Popout {
+                id: entryPointPopout
+
+                required property pluginEntryPoint modelData
+
+                name: String(modelData.properties.entry ?? "").toLowerCase()
+                sourceComponent: EntryPointLoader {
+                    id: entryPointLoader
+
+                    entryPoint: entryPointPopout.modelData
+
+                    // A plugin popout can declare `popouts` to close itself or switch to another
+                    // popout (a dock uses this for its hover/context pair). `screen` lets it open
+                    // windows or map coordinates.
+                    onItemChanged: entryPointLoader.injectProperties(item, {
+                        popouts: root.popouts,
+                        screen: root.screen
+                    })
                 }
             }
         }

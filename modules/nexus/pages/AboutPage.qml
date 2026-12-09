@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import Quickshell.Io
 import Caelestia
 import Caelestia.Config
+import Caelestia.Plugins
 import qs.components
 import qs.services
 import qs.utils
@@ -11,8 +12,7 @@ import qs.modules.nexus.common
 PageBase {
     id: root
 
-    // Plugin support is not wired up yet; always 0 for now
-    readonly property int pluginCount: 0
+    readonly property int pluginCount: Plugins.loadedPlugins.length
 
     property string quickshellVersion
     property string cliVersion

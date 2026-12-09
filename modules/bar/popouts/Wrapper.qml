@@ -25,7 +25,7 @@ Item {
     readonly property Item current: (content.item as Content)?.current ?? null
     readonly property bool isDetached: detachedMode.length > 0
     readonly property bool sidebarOpen: popoutState.sidebarOpen
-    readonly property bool isDockPopout: currentName === "dockhover" || currentName === "dockcontext" || currentName === "activewindow" || currentName === "github"
+    readonly property bool isDockPopout: currentName === "dockhover" || currentName === "dockcontext" || currentName === "activewindow" || currentName === "github" || currentName === "kindle"
 
     property alias currentName: popoutState.currentName
     property alias hasCurrent: popoutState.hasCurrent
@@ -94,7 +94,7 @@ Item {
         id: popoutState
 
         sidebarOpen: root.screenState.sidebar
-        isHorizontal: root.Config.bar.position === "top" || root.Config.bar.position === "bottom"
+        isHorizontal: root.Config.bar.position.startsWith("top") || root.Config.bar.position.startsWith("bottom")
 
         onDetachRequested: mode => root.detach(mode)
     }
@@ -130,6 +130,7 @@ Item {
 
         sourceComponent: Content {
             popouts: popoutState
+            screen: root.screen
         }
     }
 

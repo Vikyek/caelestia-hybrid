@@ -5,7 +5,9 @@ import "components/workspaces"
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import Caelestia
 import Caelestia.Config
+import Caelestia.Plugins
 import qs.components
 import qs.services
 import qs.modules.bar.components
@@ -19,11 +21,28 @@ Item {
     required property bool fullscreen
     readonly property int vPadding: Tokens.padding.large
 
-    readonly property bool isHorizontal: Config.bar.position === "top" || Config.bar.position === "bottom"
+    readonly property bool isHorizontal: Config.bar.position.startsWith("top") || Config.bar.position.startsWith("bottom")
 
     readonly property real spacing: Tokens.spacing.medium
 
     readonly property list<EntrySection> sections: [startSection, centerSection, endSection]
+
+    // Plugin bar entries are appended to the end section, after the configured ones, in
+    // `properties.order` order. A section that already lists their id takes them over.
+    readonly property var pluginEntries: {
+        CUtils.dependency(Plugins.entryPointsRevision);
+
+        const configured = root.Config.bar.entries.start.values.concat(root.Config.bar.entries.center.values).concat(root.Config.bar.entries.end.values);
+        const placed = new Set(configured.map(entry => entry.id));
+
+        return Plugins.entryPoints(EntryPointType.BarEntry).filter(entry => !placed.has(entry.properties.name ?? "")).sort((a, b) => {
+            const byOrder = (a.properties.order ?? 100) - (b.properties.order ?? 100);
+            return byOrder !== 0 ? byOrder : (a.properties.name ?? "").localeCompare(b.properties.name ?? "");
+        }).map(entry => ({
+                    id: entry.properties.name,
+                    enabled: true
+                }));
+    }
 
     function entryAt(pos: real): EntryWrapper {
         const x = isHorizontal ? pos : width / 2;
@@ -150,6 +169,21 @@ Item {
             } else {
                 popouts.hasCurrent = false;
             }
+        } else if (id === "kindle") {
+            const item = ch.item as Item;
+            if (item) {
+                const relPos = pos - top;
+                const inside = isHorizontal ? (relPos >= 0 && relPos <= item.implicitWidth) : (relPos >= 0 && relPos <= item.implicitHeight);
+                if (inside) {
+                    popouts.currentName = "kindle";
+                    popouts.currentCenter = isHorizontal ? item.mapToItem(null, item.implicitWidth / 2, 0).x : (item.mapToItem(null, 0, item.implicitHeight / 2).y ?? 0);
+                    popouts.hasCurrent = true;
+                } else {
+                    popouts.hasCurrent = false;
+                }
+            } else {
+                popouts.hasCurrent = false;
+            }
         } else if (id === "spotify") {
             const item = ch.item as Item;
             if (item) {
@@ -166,7 +200,24 @@ Item {
                 popouts.hasCurrent = false;
             }
         } else {
-            popouts.hasCurrent = false;
+            // A plugin bar entry can implement `handleHover(relPos, isHorizontal)` to map pointer
+            // moves over the whole entry to individual targets and to own its popout state.
+            const loader = ch.item as EntryPointLoader;
+            const hoverTarget = loader?.item ?? ch.item;
+            if (typeof hoverTarget?.handleHover === "function") { // qmllint disable missing-property
+                hoverTarget.handleHover(pos - top, isHorizontal); // qmllint disable missing-property
+                return;
+            }
+
+            const pluginPopout = Plugins.entryPoints(EntryPointType.BarPopout).find(p => p.properties.entry === id);
+            if (pluginPopout) {
+                const item = ch.item as Item;
+                popouts.currentName = id.toLowerCase();
+                popouts.currentCenter = isHorizontal ? item.mapToItem(null, item.implicitWidth / 2, 0).x : (item.mapToItem(null, 0, item.implicitHeight / 2).y ?? 0);
+                popouts.hasCurrent = true;
+            } else {
+                popouts.hasCurrent = false;
+            }
         }
     }
 
@@ -272,7 +323,7 @@ Item {
     EntrySection {
         id: endSection
 
-        values: root.Config.bar.entries.end.values
+        values: root.Config.bar.entries.end.values.concat(root.pluginEntries)
     }
 
     component EntrySection: GridLayout {
@@ -391,6 +442,17 @@ Item {
             }
         }
         DelegateChoice {
+            roleValue: "kindle"
+            delegate: EntryWrapper {
+                visible: enabled && !root.fullscreen
+
+                KindleTaskDash {
+                    objectName: "taskbarKindle"
+                    popouts: root.popouts
+                }
+            }
+        }
+        DelegateChoice {
             roleValue: "spotify"
             delegate: EntryWrapper {
                 visible: enabled && !root.fullscreen && (!Config.bar.spotify.autoHide || Players.list.length > 0)
@@ -407,6 +469,25 @@ Item {
                 Power {
                     objectName: "taskbarPowerButton"
                     screenState: root.screenState
+                }
+            }
+        }
+        DelegateChoice {
+            delegate: EntryWrapper {
+                id: pluginEntryWrapper
+
+                EntryPointLoader {
+                    id: pluginEntryLoader
+
+                    entryPoint: Plugins.entryPoints(EntryPointType.BarEntry).find(e => e.properties.name === pluginEntryWrapper.modelData.id)
+
+                    // Bar items that need the surrounding context declare it and get it here.
+                    onItemChanged: pluginEntryLoader.injectProperties(item, {
+                        bar: root,
+                        screen: root.screen,
+                        screenState: root.screenState,
+                        popouts: root.popouts
+                    })
                 }
             }
         }

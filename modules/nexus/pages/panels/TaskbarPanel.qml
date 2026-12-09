@@ -200,5 +200,11 @@ PageBase {
             checked: Config.bar.scrollActions.brightness
             onToggled: GlobalConfig.bar.scrollActions.brightness = checked
         }
+
+        // Page extensions, e.g. a plugin that exposes extra taskbar settings.
+        PluginPageExtensions {
+            Layout.fillWidth: true
+            page: "taskbar"
+        }
     }
 }

@@ -9,6 +9,8 @@ pragma ComponentBehavior: Bound
 import "modules"
 import "modules/drawers"
 import "modules/background"
+import "modules/desktop"
+import "modules/plugins"
 import "modules/shimeji"
 import "modules/areapicker"
 import "modules/lock"
@@ -34,7 +36,7 @@ ShellRoot {
 
     property var _systemTrayInit: SystemTray
 
-    settings.watchFiles: true
+    settings.watchFiles: false
 
     Component.onCompleted: {
         Qt.callLater(() => {
@@ -53,6 +55,8 @@ ShellRoot {
     ServiceLoader {}
 
     Background {}
+    DesktopWidgets {}
+    PluginServices {}
     DesktopLyricsOverlay {}
     BadAppleOverlay {}
 

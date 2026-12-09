@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import Caelestia
 import Caelestia.Components
 import Caelestia.Config
+import Caelestia.Plugins
 import qs.components
 import qs.components.controls
 import qs.components.images
@@ -50,6 +51,16 @@ PageBase {
             "vulkan": 5,
             "drm": 6
         })
+
+    // Number of PluginSubPage slots registered for this page in PageCompRegistry. Keep both in sync.
+    readonly property int maxSubPages: 4
+
+    // Page extensions that declare a `subpage` become a button in the row below and open the
+    // matching PluginSubPage registered for this page.
+    readonly property var subpageExtensions: {
+        const entries = Array.from(Plugins.entryPoints(EntryPointType.PageExtension));
+        return entries.filter(entry => (entry.properties.page ?? "") === "wallpaper" && (entry.properties.subpage ?? "") !== "").sort((a, b) => (a.properties.order ?? 0) - (b.properties.order ?? 0));
+    }
 
     function hwDecoderToIndex(val: string): int {
         const v = (val ?? "none").toLowerCase();
@@ -262,6 +273,25 @@ PageBase {
                 visible: GlobalConfig.hybrid.features.themeManager
                 onClicked: root.nState.openSubPage(6) // Themes page
             }
+
+            Repeater {
+                model: root.subpageExtensions.slice(0, root.maxSubPages)
+
+                IconTextButton {
+                    required property var modelData
+                    required property int index
+
+                    icon: modelData.properties.subpageIcon ?? "extension"
+                    text: modelData.properties.subpageTitle ?? ""
+                    font: Tokens.font.body.large
+                    isRound: true
+                    shapeMorph: true
+                    type: IconTextButton.Tonal
+                    horizontalPadding: Tokens.padding.extraLarge
+                    verticalPadding: Tokens.padding.medium
+                    onClicked: root.nState.openSubPage(8 + index) // Plugin sub-page slot index
+                }
+            }
         }
 
         SectionHeader {
@@ -396,6 +426,11 @@ PageBase {
             text: qsTr("Dark theme")
             checked: !Colours.light
             onToggled: Colours.setMode(checked ? "dark" : "light")
+        }
+
+        PluginPageExtensions {
+            Layout.fillWidth: true
+            page: "wallpaper"
         }
     }
 }

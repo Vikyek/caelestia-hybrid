@@ -166,6 +166,8 @@ StackView {
 
                                     property int trayMenuWidth: Tokens.sizes.bar.trayMenuWidth
 
+                                    anchors.left: parent ? parent.left : undefined
+                                    anchors.right: parent ? parent.right : undefined
                                     implicitHeight: label.implicitHeight
 
                                     StateLayer {
@@ -223,7 +225,7 @@ StackView {
                                         font: label.font
 
                                         elide: Text.ElideRight
-                                        elideWidth: root.popouts.isHorizontal ? entryRow.trayMenuWidth - (icon.active ? icon.implicitWidth + label.anchors.leftMargin : 0) - (expand.active ? expand.implicitWidth + Tokens.spacing.medium : 0) : 200
+                                        elideWidth: Math.max(200, (groupLayout.width > 0 ? groupLayout.width : entryRow.trayMenuWidth) - (icon.active ? icon.implicitWidth + label.anchors.leftMargin : 0) - (expand.active ? expand.implicitWidth + Tokens.spacing.medium : 0))
                                     }
 
                                     Loader {
