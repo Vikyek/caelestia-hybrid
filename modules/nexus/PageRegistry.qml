@@ -67,7 +67,7 @@ QtObject {
             icon: "update",
             description: qsTr("System updates"),
             category: "system",
-            keywords: "updates system update packages"
+            keywords: "updates system update packages pacman paru aur flatpak checkupdates"
         },
         {
             label: qsTr("Plugins"),

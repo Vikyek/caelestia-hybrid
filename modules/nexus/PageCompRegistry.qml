@@ -180,7 +180,7 @@ QtObject {
         // System
         Component {
             // Updates
-            PlaceholderComp {}
+            UpdatesPage {}
         },
         Component {
             // Plugins
