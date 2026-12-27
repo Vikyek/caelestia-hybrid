@@ -111,7 +111,7 @@ QtObject {
             icon: "globe",
             description: qsTr("UI language, weather location, display units"),
             category: "shell",
-            keywords: "language locale region weather location units temperature celsius fahrenheit cpu gpu time date clock format 24-hour 12-hour"
+            keywords: "language locale region weather location picker city coordinates units temperature celsius fahrenheit cpu gpu time date clock format 24-hour 12-hour"
         },
 
         // Hybrid
