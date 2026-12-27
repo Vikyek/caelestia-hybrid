@@ -9,10 +9,12 @@ QtObject {
     property int currentPageIdx
     property list<int> subPageIdxStack
     property bool searchOpen
+    property string searchText: ""
     property bool justUnlockedDevMode: false
     property string targetScreen: ""
 
     property string selectedWallpaperCategory
+    property string selectedPluginDir
     property string wallpaperFilterType: "all"
     property BluetoothDevice selectedBtDevice
     property DesktopEntry selectedApp
