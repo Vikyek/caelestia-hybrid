@@ -16,6 +16,15 @@ PageBase {
 
     property string quickshellVersion
     property string cliVersion
+    property string boardModel
+
+    readonly property string deviceName: {
+        if (SysInfo.boardName || !root.boardModel)
+            return SysInfo.device;
+        if (!SysInfo.boardVendor || root.boardModel.toLowerCase().startsWith(SysInfo.boardVendor.toLowerCase()))
+            return root.boardModel;
+        return `${SysInfo.boardVendor} ${root.boardModel}`;
+    }
 
     title: qsTr("About")
 
@@ -38,13 +47,26 @@ PageBase {
         // warning when the (optional) CLI isn't installed
         Process {
             running: true
-            command: ["sh", "-c", "caelestia --version 2>/dev/null"]
+            command: ["sh", "-c", "command -v caelestia >/dev/null 2>&1 && caelestia --version 2>/dev/null || echo __MISSING__"]
             stdout: StdioCollector {
                 onStreamFinished: {
-                    const m = text.match(/caelestia-cli\S*\s+(\d+(?:\.\d+)*)/);
-                    root.cliVersion = m ? m[1] : "";
+                    if (text.includes("__MISSING__")) {
+                        root.cliVersion = qsTr("Not installed");
+                        return;
+                    }
+                    const m = text.match(/(?:caelestia(?:-hybrid)?-cli|midnight-cli)\S*\s+(?!not\b)(\S+)/);
+                    if (m)
+                        root.cliVersion = m[1];
+                    else
+                        root.cliVersion = text.trim() ? qsTr("Installed") : qsTr("Not installed");
                 }
             }
+        }
+
+        FileView {
+            path: "/sys/class/dmi/id/board_name"
+            printErrors: false
+            onLoaded: root.boardModel = SysInfo.sanitiseDmi(text())
         }
 
         // Hero
@@ -72,14 +94,14 @@ PageBase {
                 StyledText {
                     Layout.alignment: Qt.AlignHCenter
                     Layout.topMargin: Tokens.spacing.small
-                    text: "MiDnight"
+                    text: "Caelestia Hybrid"
                     font: Tokens.font.headline.builders.large.width(110).build()
                 }
 
                 StyledText {
                     Layout.alignment: Qt.AlignHCenter
                     Layout.topMargin: Tokens.spacing.small
-                    text: qsTr("by DiM • Basically Caelestia+")
+                    text: qsTr("MiDnight + OP-Caelestia • Unified Shell")
                     color: Colours.palette.m3onSurfaceVariant
                     font: Tokens.font.label.medium
                     opacity: 0.8
@@ -127,7 +149,7 @@ PageBase {
 
         InfoRow {
             label: qsTr("Device")
-            value: SysInfo.device
+            value: root.deviceName
         }
 
         InfoRow {
