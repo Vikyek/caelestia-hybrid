@@ -14,10 +14,28 @@ import qs.modules.nexus.common
 PageBase {
     id: root
 
+    readonly property var builtInIds: new Set([
+        "deeadly137/desktoplyrics",
+        "deeadly137/desktoppet",
+        "deeadly137/pipmanager",
+        "deeadly137/windowswitcher",
+        "deeadly137/dock",
+        "deeadly137/discordrpc",
+        "deeadly137/autogamemode",
+        "deeadly137/bettersidebar",
+        "deeadly137/taskbarplus",
+        "deeadly137/wallfinder",
+        "deeadly137/dashterminal",
+        "deeadly137/launcherplus",
+        "deeadly137/tailscale",
+        "evergreenpro/dashplus"
+    ])
     readonly property var installedPlugins: Array.from(Plugins.plugins).map(installedCard)
     readonly property var installedIds: installedPlugins.map(plugin => plugin.id)
-    readonly property var storePlugins: Array.from(PluginList.plugins).filter(plugin => installedIds.indexOf(plugin.id) === -1).map(plugin => Object.assign({}, plugin, {
-            installed: false
+    readonly property var installedIdSet: new Set(installedIds)
+    readonly property var storePlugins: Array.from(PluginList.plugins).filter(plugin => !installedIdSet.has(plugin.id)).map(plugin => Object.assign({}, plugin, {
+            installed: false,
+            isBuiltIn: !installedIdSet.has(plugin.id) && builtInIds.has(plugin.id)
         }))
 
     function openPlugin(plugin): void {
@@ -177,6 +195,7 @@ PageBase {
         required property var modelData
 
         readonly property bool isInstalled: modelData.installed ?? false
+        readonly property bool isBuiltIn: modelData.isBuiltIn ?? false
 
         implicitWidth: 300
         implicitHeight: heroWrapper.implicitHeight + detailLayout.implicitHeight + detailLayout.anchors.topMargin + detailLayout.anchors.margins
@@ -380,10 +399,14 @@ PageBase {
                         isRound: true
                         shapeMorph: true
                         fillWidth: true
-                        text: installingThis ? qsTr("Cancel") : qsTr("Install")
-                        disabled: (Plugins.installing && !installingThis) || !(plugin.modelData.repo ?? "")
+                        type: plugin.isBuiltIn ? TextButton.Tonal : TextButton.Filled
+                        text: plugin.isBuiltIn ? qsTr("Built-in") : (installingThis ? qsTr("Cancel") : qsTr("Install"))
+                        disabled: plugin.isBuiltIn || (Plugins.installing && !installingThis) || !(plugin.modelData.repo ?? "")
                         font: Tokens.font.body.builders.small.width(110).build()
                         onClicked: {
+                            if (plugin.isBuiltIn)
+                                return;
+
                             if (installingThis) {
                                 Plugins.cancelInstall();
                                 return;
