@@ -105,8 +105,13 @@ Dependencies:
 -   [`ttf-material-symbols-variable`](https://github.com/google/material-design-icons)
 -   [`ttf-rubik-vf`](https://github.com/googlefonts/rubik)
 -   [`ttf-cascadia-code-nerd`](https://github.com/ryanoasis/nerd-fonts)
+-   [`qt6-m3shapes-git`](https://github.com/soramanew/m3shapes)
 -   `qt6-base`
 -   `qt6-declarative`
+-   `qt6-multimedia`
+-   `python-dbus`
+-   `python-gobject`
+-   `wl-clipboard`
 
 Build dependencies:
 
