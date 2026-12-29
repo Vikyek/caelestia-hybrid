@@ -42,7 +42,7 @@ bool satisfiesRequirement(const QString& requirement, const QVersionNumber& shel
 
     const auto required = parseVersion(req);
     if (required.isNull())
-        return true;
+        return false;
 
     const int cmp = QVersionNumber::compare(shell, required);
     if (op == u"<=")
