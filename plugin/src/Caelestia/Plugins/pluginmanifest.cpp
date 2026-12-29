@@ -45,6 +45,8 @@ bool satisfiesRequirement(const QString& requirement, const QVersionNumber& shel
         return false;
 
     const int cmp = QVersionNumber::compare(shell, required);
+    if (op.isEmpty() || op == u">=")
+        return cmp >= 0;
     if (op == u"<=")
         return cmp <= 0;
     if (op == u"<")
@@ -53,8 +55,7 @@ bool satisfiesRequirement(const QString& requirement, const QVersionNumber& shel
         return cmp > 0;
     if (op == u"=" || op == u"==")
         return cmp == 0;
-    // No operator means >=
-    return cmp >= 0;
+    return false;
 }
 
 } // namespace
