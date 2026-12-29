@@ -15,7 +15,7 @@ jobs:
     # could lowercase it, and GitHub expressions have no toLower(). A fork edits
     # this one string (and nothing else) to point at its own namespace. See T29.
     container:
-      image: ghcr.io/yoavr1/shell-arch-env:latest
+      image: ghcr.io/vikyek/shell-arch-env:latest
       credentials:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
